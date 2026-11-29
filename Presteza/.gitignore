@@ -10,6 +10,15 @@ npm-debug.*
 *.orig.*
 web-build/
 
+# Firebase / FCM: el service account es secreto (solo se sube a EAS Credentials).
+# google-services.json SÍ se versiona (identificadores públicos del cliente Android).
+*-firebase-adminsdk-*.json
+firebase-service-account*.json
+fcm-service-account*.json
+.env
+.env.*
+!.env.example
+
 
 
 ios

@@ -86,9 +86,8 @@ export function useNuevaReserva() {
   const elegirMesa = (mesa: MesaVisual) => {
     setSeleccion({ tipo: 'mesa', mesa });
     setValue('tableNumber', mesa.id);
-    // Si el cupo del CTA cabe en la mesa, se conserva; si no, baja a la capacidad real.
-    const cupo = personas >= 1 && personas <= mesa.capacity ? personas : mesa.capacity;
-    setValue('numberOfPeople', String(cupo));
+    // Al elegir mesa, el cupo queda en su capacidad (ej. mesa de 3 → 3 personas).
+    setValue('numberOfPeople', String(Math.max(1, mesa.capacity)));
   };
 
   const elegirBarra = () => {

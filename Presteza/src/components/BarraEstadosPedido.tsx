@@ -10,34 +10,43 @@ import Animated, {
 
 import { colores } from '@/theme/tokens';
 
-const PASOS = ['Pendiente', 'Preparando', 'Listo', 'En camino', 'Entregado'] as const;
+const PASOS_MESA = ['Pendiente', 'Preparando', 'Listo'] as const;
+const PASOS_DOMICILIO = ['Pendiente', 'Preparando', 'Listo', 'En camino', 'Entregado'] as const;
 
-export function pasoDeEstado(status: string) {
+export function pasoDeEstado(status: string, domicilio = false) {
   const clave = String(status || '').trim().toLowerCase();
   if (clave === 'cancelled' || clave === 'cancelado') return -1;
   if (clave === 'pending' || clave === 'pendiente') return 0;
   if (clave === 'preparing' || clave === 'en_proceso' || clave === 'preparando') return 1;
   if (clave === 'ready' || clave === 'listo' || clave === 'completado') return 2;
-  if (clave === 'en_camino' || clave === 'en camino' || clave === 'on_the_way') return 3;
-  if (clave === 'delivered' || clave === 'entregado') return 4;
+  if (clave === 'en_camino' || clave === 'en camino' || clave === 'on_the_way') {
+    return domicilio ? 3 : 2;
+  }
+  if (clave === 'delivered' || clave === 'entregado') {
+    return domicilio ? 4 : 2;
+  }
   return 0;
 }
 
 export function BarraEstadosPedido({
   status,
   amplia,
+  domicilio = false,
 }: {
   status: string;
   amplia?: boolean;
+  /** Si es true, muestra En camino y Entregado. En mesa solo hasta Listo. */
+  domicilio?: boolean;
 }) {
-  const paso = pasoDeEstado(status);
+  const pasos = domicilio ? PASOS_DOMICILIO : PASOS_MESA;
+  const paso = pasoDeEstado(status, domicilio);
   const avance = useSharedValue(0);
   const pulso = useSharedValue(1);
   const anchoLinea = useSharedValue(0);
 
   useEffect(() => {
     if (paso < 0) return;
-    avance.value = withTiming(paso / (PASOS.length - 1), {
+    avance.value = withTiming(paso / Math.max(pasos.length - 1, 1), {
       duration: 900,
       easing: Easing.out(Easing.cubic),
     });
@@ -46,7 +55,7 @@ export function BarraEstadosPedido({
       -1,
       true,
     );
-  }, [avance, paso, pulso]);
+  }, [avance, paso, pasos.length, pulso]);
 
   const relleno = useAnimatedStyle(() => ({
     width: Math.max(anchoLinea.value * avance.value, 0),
@@ -64,6 +73,8 @@ export function BarraEstadosPedido({
       </Text>
     );
   }
+
+  const anchoPaso = domicilio ? 'w-1/5' : 'w-1/3';
 
   return (
     <View className={amplia ? 'mt-2' : 'mt-4'}>
@@ -89,12 +100,12 @@ export function BarraEstadosPedido({
       </View>
 
       <View className="-mt-5 flex-row justify-between">
-        {PASOS.map((nombre, index) => {
+        {pasos.map((nombre, index) => {
           const actual = index === paso;
           const hecho = index < paso;
 
           return (
-            <View key={nombre} className="w-1/5 items-center">
+            <View key={nombre} className={`${anchoPaso} items-center`}>
               <View className="h-5 w-5 items-center justify-center">
                 {actual ? (
                   <Animated.View

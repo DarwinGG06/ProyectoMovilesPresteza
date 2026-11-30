@@ -31,7 +31,7 @@ export function pedidoEditable(pedido?: { status?: string } | null) {
 
 export function siguientesEstadosPedido(
   status: string,
-  tipo?: 'mesa' | 'domicilio' | null,
+  _tipo?: 'mesa' | 'domicilio' | null,
 ) {
   const clave = estadoPedidoBackend(status);
   if (clave === 'pendiente') {
@@ -46,10 +46,7 @@ export function siguientesEstadosPedido(
       { id: 'cancelled', etiqueta: 'CANCELAR', peligro: true },
     ];
   }
-  // El domicilio lo cierra el repartidor. La mesa la entrega el admin.
-  if (clave === 'listo' && tipo !== 'domicilio') {
-    return [{ id: 'delivered', etiqueta: 'ENTREGAR' }];
-  }
+  // En camino / entregado los marca el repartidor (solo domicilio). Mesa termina en listo.
   return [];
 }
 

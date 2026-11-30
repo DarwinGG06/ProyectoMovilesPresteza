@@ -52,7 +52,10 @@ export function TabPedidos({ pedidos, onArchivado }: TabPedidosProps) {
                   <Text className="font-roboto text-lg text-marca">{formatCOP(pedido.total)}</Text>
                 </View>
 
-                <BarraEstadosPedido status={pedido.status} />
+                <BarraEstadosPedido
+                  status={pedido.status}
+                  domicilio={pedido.tipo === 'domicilio' || Boolean(pedido.deliveryAddress)}
+                />
 
                 <View className="mt-3 flex-row flex-wrap">
                   <EnlaceAccion

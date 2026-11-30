@@ -47,10 +47,8 @@ export function FormularioPedido({
   const clienteFijo = clientes.find((cliente) => cliente.id === valores.userId);
   const tipo = watch('tipo');
   const estado = watch('status');
-  const estados =
-    tipo === 'domicilio'
-      ? ESTADOS_COCINA
-      : [...ESTADOS_COCINA, { value: 'entregado', label: 'Entregado' }];
+  // En camino / entregado solo aplican a domicilio (repartidor). Mesa termina en listo.
+  const estados = ESTADOS_COCINA;
 
   return (
     <View>

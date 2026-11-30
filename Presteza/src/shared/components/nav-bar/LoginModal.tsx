@@ -7,6 +7,7 @@ import { BiometricLoginButton } from '@/session/BiometricLoginButton';
 import { EvitarTeclado } from '@/shared/components/evitar-teclado/EvitarTeclado';
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
 import { useLoginModal } from '@/shared/hooks/useLoginModal';
+import type { Usuario } from '@/types';
 
 import { IconoNav } from './IconoNav';
 import { SelloP } from './SelloP';
@@ -14,9 +15,12 @@ import { SelloP } from './SelloP';
 type LoginModalProps = {
   visible: boolean;
   onClose: () => void;
+  /** Quedarse en la pantalla actual tras login (reserva / pago). */
+  quedarse?: boolean;
+  onExito?: (user: Usuario) => void;
 };
 
-export function LoginModal({ visible, onClose }: LoginModalProps) {
+export function LoginModal({ visible, onClose, quedarse, onExito }: LoginModalProps) {
   const {
     control,
     close,
@@ -28,7 +32,7 @@ export function LoginModal({ visible, onClose }: LoginModalProps) {
     entrarConBiometria,
     biometricBusy,
     biometricEnabled,
-  } = useLoginModal(onClose);
+  } = useLoginModal({ onClose, quedarse, onExito });
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>

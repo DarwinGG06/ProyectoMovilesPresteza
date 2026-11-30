@@ -161,14 +161,24 @@ export function usePago() {
         const principal = lista.findIndex((item) => item.is_primary);
         const elegido = principal >= 0 ? principal : lista.length ? 0 : null;
         setIndice(elegido);
-        setFormulario(elegido === null ? vacia() : desdeGuardada(lista[elegido]));
+        // Si el invitado ya escribió dirección, no la pisamos al iniciar sesión.
+        setFormulario((prev) => {
+          const borrador =
+            prev.address.trim() || prev.neighborhood.trim() || prev.name.trim();
+          if (borrador) return prev;
+          return elegido === null ? vacia() : desdeGuardada(lista[elegido]);
+        });
         setErroresDireccion({});
       })
       .catch(() => {
         if (!active) return;
         setGuardadas([]);
         setIndice(null);
-        setFormulario(vacia());
+        setFormulario((prev) => {
+          const borrador =
+            prev.address.trim() || prev.neighborhood.trim() || prev.name.trim();
+          return borrador ? prev : vacia();
+        });
         setErroresDireccion({});
       });
     return () => {
@@ -321,24 +331,9 @@ export function usePago() {
         return;
       }
       if (!puntoGps) {
-        setPidiendoUbicacion(true);
-        setErrorUbicacion(null);
-        try {
-          puntoGps = await leerUbicacionCliente();
-          setPuntoEntrega(puntoGps);
-        } catch (err) {
-          setPuntoEntrega(null);
-          const mensaje =
-            err instanceof Error
-              ? err.message
-              : 'Activa la ubicación para el domicilio.';
-          setErrorUbicacion(mensaje);
-          setError(mensaje);
-          setPidiendoUbicacion(false);
-          return;
-        } finally {
-          setPidiendoUbicacion(false);
-        }
+        setErrorUbicacion('Espera a que se lea tu ubicación o pulsa «Usar mi ubicación».');
+        setError('Falta la ubicación para el domicilio.');
+        return;
       }
     }
     if (metodo === 'card') {

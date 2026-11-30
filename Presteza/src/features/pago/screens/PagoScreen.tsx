@@ -420,20 +420,29 @@ export function PagoScreen() {
             <Button
               className="mt-5"
               variant="gold"
-              disabled={pago.enviando || pago.cotizando}
+              disabled={
+                pago.enviando ||
+                pago.cotizando ||
+                (pago.tipo === 'domicilio' &&
+                  (pago.pidiendoUbicacion || !pago.puntoEntrega))
+              }
               onPress={() => void pago.confirmar()}
               text={
                 !pago.isAuthenticated
                   ? 'ENTRAR Y CONFIRMAR'
                   : pago.enviando
                     ? 'ENVIANDO...'
-                    : 'CONFIRMAR PEDIDO'
+                    : pago.tipo === 'domicilio' && pago.pidiendoUbicacion
+                      ? 'LEYENDO UBICACIÓN…'
+                      : pago.tipo === 'domicilio' && !pago.puntoEntrega
+                        ? 'ESPERANDO UBICACIÓN'
+                        : 'CONFIRMAR PEDIDO'
               }
             />
           </>
         )}
       </ContenedorPantalla>
-      <LoginModal visible={pago.loginAbierto} onClose={pago.cerrarLogin} />
+      <LoginModal visible={pago.loginAbierto} onClose={pago.cerrarLogin} quedarse />
       <ConfirmandoPago visible={pago.enviando && pago.metodo === 'card'} />
     </>
   );

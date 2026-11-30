@@ -107,7 +107,11 @@ export function ReservasScreen() {
           </ScrollView>
         </View>
       </EvitarTeclado>
-      <LoginModal visible={reserva.loginAbierto} onClose={reserva.cerrarLogin} />
+      <LoginModal
+        visible={reserva.loginAbierto}
+        onClose={reserva.cerrarLogin}
+        quedarse
+      />
     </>
   );
 }

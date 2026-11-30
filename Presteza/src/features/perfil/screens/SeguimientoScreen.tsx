@@ -131,7 +131,11 @@ export function SeguimientoScreen() {
                 ) : null}
 
                 <View className="mt-8">
-                  <BarraEstadosPedido status={pedido.status} amplia />
+                  <BarraEstadosPedido
+                    status={pedido.status}
+                    amplia
+                    domicilio={pedido.tipo === 'domicilio' || Boolean(pedido.deliveryAddress)}
+                  />
                 </View>
 
                 <View className="mt-8 border-t border-madera/20 pt-5">

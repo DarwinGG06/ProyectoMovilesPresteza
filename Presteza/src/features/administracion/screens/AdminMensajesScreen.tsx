@@ -7,12 +7,7 @@ export function AdminMensajesScreen() {
 
   return (
     <PantallaPestanaAdmin>
-      <TabMensajes
-        mensajes={admin.mensajes}
-        guardando={admin.guardando}
-        onGuardar={admin.guardarMensaje}
-        onEliminar={admin.eliminarMensaje}
-      />
+      <TabMensajes mensajes={admin.mensajes} onEliminar={admin.eliminarMensaje} />
     </PantallaPestanaAdmin>
   );
 }

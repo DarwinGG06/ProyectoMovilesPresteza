@@ -91,7 +91,7 @@ export function TabDashboard({ stats, pedidos }: TabDashboardProps) {
             contadores={{
               pedidos: stats.pendingOrders,
               reservas: stats.pendingReservations,
-              mensajes: stats.unreadMessages,
+              mensajes: stats.unreadMessages || stats.totalMessages,
             }}>
             <Text className="font-serif-light text-[34px] leading-[38px] text-tinta">
               Admin Presteza
@@ -142,6 +142,12 @@ export function TabDashboard({ stats, pedidos }: TabDashboardProps) {
           valor={stats.pendingReservations}
           icono="calendar-outline"
           onPress={() => router.push('/home/admin/reservas?filtro=pending' as Href)}
+        />
+        <TarjetaDato
+          etiqueta="Mensajes"
+          valor={stats.totalMessages}
+          icono="mail-outline"
+          onPress={() => irA('mensajes')}
         />
         <TarjetaDato
           etiqueta="Categorías"
@@ -197,6 +203,16 @@ export function TabDashboard({ stats, pedidos }: TabDashboardProps) {
               : `${stats.pendingReservations} reservas pendientes`
           }
           onPress={() => router.push('/home/admin/reservas?filtro=pending' as Href)}
+        />
+      ) : null}
+      {stats.totalMessages > 0 ? (
+        <AvisoPendiente
+          texto={
+            stats.totalMessages === 1
+              ? '1 mensaje de contacto'
+              : `${stats.totalMessages} mensajes de contacto`
+          }
+          onPress={() => irA('mensajes')}
         />
       ) : null}
     </View>

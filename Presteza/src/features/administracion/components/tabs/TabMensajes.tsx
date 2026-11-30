@@ -4,16 +4,9 @@ import Button from '@/components/Button';
 import { TarjetaPerfil } from '@/features/perfil/components/TarjetaPerfil';
 
 import { useTabMensajes } from '../../hooks/useTabMensajes';
-import type { MensajeAdmin, MensajeForm } from '../../types';
+import type { MensajeAdmin } from '../../types';
 import { formatoFechaHora, idDe } from '../../utils';
-import {
-  AccionesAdmin,
-  BotonAgregarAdmin,
-  EnlaceAdmin,
-  EstadoVacioAdmin,
-  ModalAdmin,
-} from '../elementos';
-import { FormularioMensaje } from '../formularios/FormularioMensaje';
+import { AccionesAdmin, EnlaceAdmin, EstadoVacioAdmin, ModalAdmin } from '../elementos';
 import {
   CajaCuadricula,
   CeldaTabla,
@@ -25,18 +18,16 @@ import {
 
 type TabMensajesProps = {
   mensajes: MensajeAdmin[];
-  guardando?: boolean;
-  onGuardar: (datos: MensajeForm, editando?: MensajeAdmin | null) => Promise<boolean>;
   onEliminar: (mensaje: MensajeAdmin) => void;
 };
 
-export function TabMensajes({ mensajes, guardando, onGuardar, onEliminar }: TabMensajesProps) {
-  const tab = useTabMensajes(mensajes, onGuardar);
+export function TabMensajes({ mensajes, onEliminar }: TabMensajesProps) {
+  const tab = useTabMensajes(mensajes);
 
   const acciones = (mensaje: MensajeAdmin) => (
     <AccionesAdmin>
       <EnlaceAdmin etiqueta="VER" onPress={() => tab.verDetalle(mensaje)} />
-      <EnlaceAdmin etiqueta="EDITAR" onPress={() => tab.abrir(mensaje)} />
+      <EnlaceAdmin etiqueta="RESPONDER" onPress={() => tab.responder(mensaje)} />
       <EnlaceAdmin etiqueta="ELIMINAR" peligro onPress={() => onEliminar(mensaje)} />
     </AccionesAdmin>
   );
@@ -44,14 +35,13 @@ export function TabMensajes({ mensajes, guardando, onGuardar, onEliminar }: TabM
   return (
     <View>
       <TarjetaPerfil compacto numero="I" badge="CORREO" titulo="Mensajes">
-        <BotonAgregarAdmin onPress={() => tab.abrir()} />
         <InterruptorVista vista={tab.vista} onChange={tab.setVista} />
 
         {tab.lista.length === 0 ? (
           <EstadoVacioAdmin
             icono="mail-outline"
             titulo="Sin mensajes"
-            texto="Crea uno o espera a que escriban."
+            texto="Cuando escriban desde Contacto, aparecen aquí."
           />
         ) : tab.vista === 'lista' ? (
           <View>
@@ -102,20 +92,6 @@ export function TabMensajes({ mensajes, guardando, onGuardar, onEliminar }: TabM
 
       <ModalAdmin
         compacto
-        visible={tab.abierto}
-        titulo={tab.editando ? 'Editar mensaje' : 'Nuevo mensaje'}
-        onCerrar={tab.cerrar}>
-        <FormularioMensaje
-          key={tab.editando ? idDe(tab.editando) : 'nuevo'}
-          valores={tab.valoresFormulario}
-          onCancelar={tab.cerrar}
-          onGuardar={tab.guardar}
-          guardando={guardando}
-        />
-      </ModalAdmin>
-
-      <ModalAdmin
-        compacto
         visible={Boolean(tab.detalle)}
         titulo={tab.detalle?.subject || 'Mensaje'}
         onCerrar={tab.cerrarDetalle}>
@@ -133,11 +109,11 @@ export function TabMensajes({ mensajes, guardando, onGuardar, onEliminar }: TabM
             <Text className="font-roboto text-[15px] leading-6 text-tinta">{tab.detalle.message}</Text>
             <View className="mt-5 flex-row gap-2">
               <Button
-                text="EDITAR"
-                variant="secondary"
+                text="RESPONDER"
+                variant="gold"
                 compact
                 className="flex-1"
-                onPress={tab.editarDesdeDetalle}
+                onPress={() => tab.detalle && tab.responder(tab.detalle)}
               />
               <Pressable
                 onPress={() => tab.detalle && onEliminar(tab.detalle)}

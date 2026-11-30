@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import Button from '@/components/Button';
 import Field from '@/components/Field';
 
-import { horaEnHorario } from '../data';
+import { horaEnHorario, mensajeSinHoras } from '../data';
 import type { ReservaForm } from '../types';
 import { CampoFechaReserva } from './CampoFechaReserva';
 import { SelectorHora } from './SelectorHora';
@@ -57,8 +57,14 @@ export function FormularioNuevaReserva({
           name="time"
           rules={{
             required: 'La hora es requerida',
-            validate: (valor) =>
-              horaEnHorario(fecha, valor) || 'Esa hora está fuera del horario del restaurante',
+            validate: (valor) => {
+              const sinHoras = mensajeSinHoras(fecha);
+              if (sinHoras) return sinHoras;
+              return (
+                horaEnHorario(fecha, valor) ||
+                'Elige una hora con al menos 1 hora de anticipación y dentro del horario'
+              );
+            },
           }}
           render={({ field, fieldState }) => (
             <SelectorHora

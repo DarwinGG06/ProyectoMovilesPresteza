@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
 
-import { horaEnHorario, horasAbiertas, horarioDelDia } from '../data';
+import { horaEnHorario, horasAbiertas, horarioDelDia, mensajeSinHoras } from '../data';
 import { normalizarHora, parsearFechaReserva } from '../utils';
 
 type Props<T extends FieldValues> = {
@@ -24,6 +24,7 @@ export function CampoHoraReserva<T extends FieldValues>({
   const fechaValida = Boolean(parsearFechaReserva(fecha));
   const horas = fechaValida ? horasAbiertas(fecha) : [];
   const horario = horarioDelDia(fecha);
+  const sinHoras = fechaValida ? mensajeSinHoras(fecha) : null;
 
   return (
     <Controller
@@ -33,10 +34,10 @@ export function CampoHoraReserva<T extends FieldValues>({
         required: 'Elige la hora',
         validate: (valor) => {
           if (!fechaValida) return 'Elige primero la fecha';
-          if (horas.length === 0) return 'Ya no hay horas disponibles para hoy';
+          if (sinHoras) return sinHoras;
           return (
             horaEnHorario(fecha, String(valor || '')) ||
-            'Elige una hora futura dentro del horario de apertura'
+            'Elige una hora con al menos 1 hora de anticipación'
           );
         },
       }}
@@ -61,10 +62,8 @@ export function CampoHoraReserva<T extends FieldValues>({
               <Text className="font-roboto text-xs text-red-600">{error.message}</Text>
             ) : !fechaValida ? (
               <Text className="font-roboto text-[13px] text-tinta/70">Elige primero la fecha</Text>
-            ) : horas.length === 0 ? (
-              <Text className="font-roboto text-[13px] text-tinta/70">
-                Ya no hay horas disponibles para hoy
-              </Text>
+            ) : sinHoras ? (
+              <Text className="font-roboto text-[13px] text-tinta/70">{sinHoras}</Text>
             ) : (
               <Text className="font-roboto text-[13px] text-tinta/70">{horario.etiqueta}</Text>
             )}

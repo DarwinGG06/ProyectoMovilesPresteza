@@ -6,7 +6,15 @@ import { useSession } from '@/session/context';
 import { esAdmin } from '@/session/roles';
 import { useAviso } from '@/shared/components/aviso';
 
-import { horaEnHorario, horarioDelDia, mesasDelSalon, mostrarSelector, numeroMesa, textoSeleccion } from '../data';
+import {
+  horaEnHorario,
+  horarioDelDia,
+  mensajeSinHoras,
+  mesasDelSalon,
+  mostrarSelector,
+  numeroMesa,
+  textoSeleccion,
+} from '../data';
 import type { MesaVisual, ReservaForm, SeleccionReserva } from '../types';
 import { fechaHoy } from '../utils';
 import { useReservas } from './useReservas';
@@ -99,21 +107,30 @@ export function useNuevaReserva() {
     setValue('numberOfPeople', String(valor));
   };
 
-  const enviar = handleSubmit(async (datos) => {
+  const enviar = () => {
     if (esAdmin(user)) {
       aviso.error('Reserva', 'La casa no reserva mesa para sí.');
       return;
     }
+    // Sin sesión: abre login ya, sin exigir el formulario completo.
     if (!casa.isAuthenticated) {
       setLoginAbierto(true);
       return;
     }
+    void confirmarReserva();
+  };
 
+  const confirmarReserva = handleSubmit(async (datos) => {
+    const sinHoras = mensajeSinHoras(datos.date);
+    if (sinHoras) {
+      aviso.error('Reserva', sinHoras);
+      return;
+    }
     if (!horaEnHorario(datos.date, datos.time)) {
       const horario = horarioDelDia(datos.date);
       aviso.error(
         'Reserva',
-        `No se puede. Elige una hora futura; hoy el horario es ${horario.etiqueta}.`,
+        `No se puede. Reserva con al menos 1 hora de anticipación; hoy el horario es ${horario.etiqueta}.`,
       );
       return;
     }
@@ -180,7 +197,8 @@ export function useNuevaReserva() {
     elegirHora: (hora: string) => setValue('time', hora),
     enviar,
     guardando: casa.guardando,
-    deshabilitado: !seleccion && casa.isAuthenticated,
+    // Sin sesión el botón siempre se puede tocar (abre login).
+    deshabilitado: casa.isAuthenticated && !seleccion,
     etiqueta: casa.isAuthenticated ? 'CONFIRMAR RESERVA' : 'INICIA SESIÓN PARA RESERVAR',
     exito,
     loginAbierto,

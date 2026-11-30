@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 
-import { esFinDeSemana, horaEnHorario, horarioDelDia, horasAbiertas } from '../data';
+import {
+  esFinDeSemana,
+  horaEnHorario,
+  horarioDelDia,
+  horasAbiertas,
+  mensajeSinHoras,
+} from '../data';
 
 const HORA_SUGERIDA = '7:00 p. m.';
 
@@ -15,17 +21,31 @@ export function useSelectorHora({ fecha, hora, onHora }: UseSelectorHoraParams) 
   const horario = horarioDelDia(fecha);
   const horas = useMemo(() => horasAbiertas(fecha), [fecha]);
   const indice = horas.indexOf(hora);
+  const sinHoras = mensajeSinHoras(fecha);
 
   useEffect(() => {
+    if (sinHoras) {
+      setAviso(sinHoras);
+      if (hora) onHora('');
+      return;
+    }
     if (hora && !horaEnHorario(fecha, hora)) {
-      setAviso(`No se puede. Ese día el restaurante está abierto de ${horario.etiqueta}.`);
+      setAviso(
+        `Esa hora ya no aplica. Reserva con al menos 1 hora de anticipación (${horario.etiqueta}).`,
+      );
+      onHora('');
       return;
     }
     setAviso(null);
-  }, [fecha, hora, horario.etiqueta]);
+    // onHora cambia en cada render del formulario; no va en deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fecha, hora, horario.etiqueta, sinHoras]);
 
   const mover = (paso: number) => {
-    if (horas.length === 0) return;
+    if (horas.length === 0) {
+      setAviso(sinHoras || 'Ya no se puede reservar este día.');
+      return;
+    }
 
     if (indice === -1) {
       onHora(horas.includes(HORA_SUGERIDA) ? HORA_SUGERIDA : horas[0]);
@@ -35,11 +55,11 @@ export function useSelectorHora({ fecha, hora, onHora }: UseSelectorHoraParams) 
 
     const siguiente = indice + paso;
     if (siguiente < 0) {
-      setAviso(`No se puede. El restaurante abre a las ${horas[0]}.`);
+      setAviso(`No se puede. La primera hora disponible es ${horas[0]}.`);
       return;
     }
     if (siguiente >= horas.length) {
-      setAviso(`No se puede. El restaurante cierra a las ${horas[horas.length - 1]}.`);
+      setAviso(`No se puede. La última hora disponible es ${horas[horas.length - 1]}.`);
       return;
     }
 
@@ -48,12 +68,17 @@ export function useSelectorHora({ fecha, hora, onHora }: UseSelectorHoraParams) 
   };
 
   const elegir = (item: string) => {
+    if (horas.length === 0) {
+      setAviso(sinHoras || 'Ya no se puede reservar este día.');
+      return;
+    }
     onHora(item);
     setAviso(null);
   };
 
   return {
     aviso,
+    sinHoras: Boolean(sinHoras),
     etiquetaHorario: horario.etiqueta,
     etiquetaDias: esFinDeSemana(fecha) ? 'Sábado y domingo' : 'Lunes a viernes',
     // El selector solo pinta una de cada dos horas para que quepan en pantalla.

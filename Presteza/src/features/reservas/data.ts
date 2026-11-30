@@ -56,12 +56,21 @@ function esHoy(fecha: string) {
   );
 }
 
-/** Minutos desde 00:00; si es hoy, no deja horas ya pasadas. */
+/** Anticipación mínima para reservar (minutos). */
+export const ANTICIPACION_RESERVA_MIN = 60;
+
+export function esFechaHoy(fecha: string) {
+  return esHoy(fecha);
+}
+
+/** Minutos desde 00:00; si es hoy, solo horas con ≥ 1 h de anticipación. */
 export function horasAbiertas(fecha: string) {
   const { abre, cierra } = horarioDelDia(fecha);
   const horas: string[] = [];
   const ahora = new Date();
-  const corte = esHoy(fecha) ? ahora.getHours() * 60 + ahora.getMinutes() : -1;
+  const corte = esHoy(fecha)
+    ? ahora.getHours() * 60 + ahora.getMinutes() + ANTICIPACION_RESERVA_MIN
+    : -1;
   for (let minuto = abre; minuto <= cierra; minuto += 30) {
     if (minuto <= corte) continue;
     horas.push(textoHora(minuto));
@@ -72,6 +81,15 @@ export function horasAbiertas(fecha: string) {
 export function horaEnHorario(fecha: string, hora: string) {
   if (!hora.trim()) return false;
   return horasAbiertas(fecha).includes(hora.trim());
+}
+
+/** Cuando ya no quedan slots válidos ese día (p. ej. faltan minutos para cerrar). */
+export function mensajeSinHoras(fecha: string) {
+  if (horasAbiertas(fecha).length > 0) return null;
+  if (esHoy(fecha)) {
+    return 'Ya no se puede reservar este día: falta menos de 1 hora para el cierre o las horas restantes. Elige otro día.';
+  }
+  return 'No hay horas disponibles para ese día.';
 }
 
 export function mesasDelSalon(mesas: Mesa[], reservas: Reserva[], date: string, time: string): MesaVisual[] {

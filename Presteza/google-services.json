@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1001021328145",
+    "project_id": "presteza-db5ee",
+    "storage_bucket": "presteza-db5ee.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1001021328145:android:6289d0a59ca97bd3465ab0",
+        "android_client_info": {
+          "package_name": "com.rafamontosteam.presteza"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPnOkf6swNgFKDWi8cEopxjfkFo0sLf-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

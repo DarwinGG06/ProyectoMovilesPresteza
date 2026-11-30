@@ -42,7 +42,7 @@ function Slot({
   );
 }
 
-export function FotosNosotrosAdmin() {
+export function FotosNosotrosAdmin({ onCambio }: { onCambio?: () => void }) {
   const { media, cargando, subiendo, subirSlot } = useNosotrosAdmin();
 
   const slots: { clave: SlotNosotros; titulo: string; uri?: string }[] = [
@@ -63,7 +63,7 @@ export function FotosNosotrosAdmin() {
   return (
     <View>
       <Text className="mb-3 font-roboto text-[13px] leading-5 text-tinta/70">
-        Sube fotos a Cloudinary. Se ven en la pantalla pública Nosotros.
+        Sube fotos a Cloudinary. Se ven en esta pantalla.
       </Text>
       {cargando ? (
         <ActivityIndicator color={colores.marca} />
@@ -74,7 +74,12 @@ export function FotosNosotrosAdmin() {
             titulo={slot.titulo}
             uri={slot.uri}
             ocupado={subiendo === slot.clave}
-            onPress={() => void subirSlot(slot.clave)}
+            onPress={() => {
+              void (async () => {
+                await subirSlot(slot.clave);
+                onCambio?.();
+              })();
+            }}
           />
         ))
       )}

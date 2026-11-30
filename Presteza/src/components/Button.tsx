@@ -27,23 +27,7 @@ export default function Button({
   const tono: Variant = variant ?? (secondary ? 'secondary' : 'primary');
   const letra = compact ? 'text-[12px] tracking-[1.2px]' : 'text-[13px] tracking-[3px]';
   const alto = compact ? 48 : 54;
-
-  if (disabled) {
-    return (
-      <Pressable
-        disabled
-        accessibilityRole="button"
-        accessibilityState={{ disabled: true }}
-        style={{ height: alto }}
-        className={className}>
-        <View className="h-full w-full items-center justify-center border border-dashed border-madera bg-pergamino-oscuro">
-          <Text numberOfLines={1} className={`text-center font-roboto ${letra} text-tinta`}>
-            {text}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  }
+  const atenuado = disabled ? 'opacity-45' : '';
 
   if (tono === 'gold') {
     return (
@@ -53,7 +37,7 @@ export default function Button({
         accessibilityRole="button"
         accessibilityState={{ disabled: Boolean(disabled) }}
         style={{ height: alto }}
-        className={`${className ?? ''}`}>
+        className={`${atenuado} ${className ?? ''}`}>
         <PlacaOro compact={compact}>
           <Text numberOfLines={1} className={`text-center font-roboto ${letra} text-marca-oscura`}>
             {text}
@@ -79,7 +63,7 @@ export default function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled) }}
       style={{ height: alto }}
-      className={`${className ?? ''}`}>
+      className={`${atenuado} ${className ?? ''}`}>
       <View className={`h-full w-full items-center justify-center ${caja}`}>
         <Text numberOfLines={1} className={`text-center font-roboto ${letra} ${texto}`}>
           {text}

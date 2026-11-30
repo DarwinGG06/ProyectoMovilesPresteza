@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { BiometricSettings } from '@/session/BiometricSettings';
-
 import type { Usuario } from '@/types';
 import { BotonPerfil, Comanda } from '@/features/perfil/components/elementos';
 import { TarjetaPerfil } from '@/features/perfil/components/TarjetaPerfil';
@@ -98,7 +97,7 @@ export function TabAjustes({ user, guardando, onGuardar, onSalir }: TabAjustesPr
         <FotosReservasBloque />
       </Bloque>
 
-      <Bloque sello="VI · SEGURIDAD" titulo="Acceso al dispositivo">
+      <Bloque sello="VI · SEGURIDAD" titulo="Huella digital">
         <BiometricSettings />
       </Bloque>
 

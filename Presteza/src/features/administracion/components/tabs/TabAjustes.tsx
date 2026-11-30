@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { type ReactNode } from 'react';
+import { Text, View } from 'react-native';
 
 import { BiometricSettings } from '@/session/BiometricSettings';
 
@@ -9,6 +10,7 @@ import { TarjetaPerfil } from '@/features/perfil/components/TarjetaPerfil';
 import type { AjustesForm } from '../../types';
 import { FormularioAjustes } from '../formularios/FormularioAjustes';
 import { FotosNosotrosAdmin } from './FotosNosotrosAdmin';
+import { FotosSedeAdmin } from './FotosSedeAdmin';
 
 type TabAjustesProps = {
   user: Usuario;
@@ -17,33 +19,51 @@ type TabAjustesProps = {
   onSalir: () => void;
 };
 
+function Bloque({
+  sello,
+  titulo,
+  children,
+}: {
+  sello: string;
+  titulo: string;
+  children: ReactNode;
+}) {
+  return (
+    <View className="mb-8">
+      <Text className="font-roboto text-[11px] tracking-[3px] text-marca">{sello}</Text>
+      <Text className="mt-1 mb-4 font-serif-light text-[28px] text-tinta">{titulo}</Text>
+      <Comanda>{children}</Comanda>
+    </View>
+  );
+}
+
 export function TabAjustes({ user, guardando, onGuardar, onSalir }: TabAjustesProps) {
   return (
     <View>
-      <TarjetaPerfil compacto numero="I" badge="CUENTA" titulo="Tu usuario">
-        <Comanda>
-          <FormularioAjustes
-            key={`${user.id}-${user.email}-${user.phone}`}
-            valores={{ name: user.name, email: user.email, phone: user.phone }}
-            onGuardar={async (datos) => {
-              await onGuardar(datos);
-            }}
-            guardando={guardando}
-          />
-        </Comanda>
-      </TarjetaPerfil>
+      <Bloque sello="I · CUENTA" titulo="Tu usuario">
+        <FormularioAjustes
+          key={`${user.id}-${user.email}-${user.phone}`}
+          valores={{ name: user.name, email: user.email, phone: user.phone }}
+          onGuardar={async (datos) => {
+            await onGuardar(datos);
+          }}
+          guardando={guardando}
+        />
+      </Bloque>
 
-      <TarjetaPerfil compacto numero="II" badge="CASA" titulo="Fotos de Nosotros">
-        <Comanda>
-          <FotosNosotrosAdmin />
-        </Comanda>
-      </TarjetaPerfil>
+      <Bloque sello="II · NOSOTROS" titulo="Fotos de Nosotros">
+        <FotosNosotrosAdmin />
+      </Bloque>
 
-      <TarjetaPerfil compacto numero="III" badge="SEGURIDAD" titulo="Acceso al dispositivo">
+      <Bloque sello="III · SEDE" titulo="Fotos de Sede">
+        <FotosSedeAdmin />
+      </Bloque>
+
+      <Bloque sello="IV · SEGURIDAD" titulo="Acceso al dispositivo">
         <BiometricSettings />
-      </TarjetaPerfil>
+      </Bloque>
 
-      <TarjetaPerfil compacto numero="IV" badge="SESIÓN" titulo="Salir">
+      <TarjetaPerfil compacto numero="V" badge="SESIÓN" titulo="Salir">
         <BotonPerfil etiqueta="CERRAR SESIÓN" onPress={onSalir} variante="peligro" />
       </TarjetaPerfil>
     </View>

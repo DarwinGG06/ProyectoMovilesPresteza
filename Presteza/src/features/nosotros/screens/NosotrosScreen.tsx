@@ -1,45 +1,29 @@
-import { Image, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
+import { useNosotrosAdmin } from '@/features/administracion/hooks/useNosotrosAdmin';
 import { MarcaCurso } from '@/features/inicio/components/MesaDecor';
+import { useSession } from '@/session/context';
+import { esAdmin } from '@/session/roles';
 import { EvitarTeclado } from '@/shared/components/evitar-teclado/EvitarTeclado';
+import { HuecoFotoEditable } from '@/shared/components/foto/HuecoFotoEditable';
 import { Footer } from '@/shared/components/footer';
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
 
 import { FUNDADORES, HISTORIA, MISION, VALORES_CASA, VISION } from '../data';
 import { useNosotrosMedia } from '../hooks/useNosotrosMedia';
 
-function HuecoFoto({
-  uri,
-  alto,
-  etiqueta,
-}: {
-  uri?: string;
-  alto: number;
-  etiqueta: string;
-}) {
-  if (uri) {
-    return (
-      <Image
-        source={{ uri }}
-        style={{ width: '100%', height: alto }}
-        resizeMode="cover"
-      />
-    );
-  }
-  return (
-    <View
-      style={{ height: alto }}
-      className="w-full items-center justify-center border border-dashed border-oro/35 bg-marca/40">
-      <Text className="font-roboto text-[11px] tracking-[2px] text-oro/80">{etiqueta}</Text>
-      <Text className="mt-2 px-6 text-center font-roboto text-[12px] text-crema/50">
-        El admin puede subirla desde Ajustes → Casa
-      </Text>
-    </View>
-  );
-}
-
 export function NosotrosScreen() {
-  const { media } = useNosotrosMedia();
+  const { user } = useSession();
+  const admin = esAdmin(user);
+  const { media, recargar } = useNosotrosMedia();
+  const { subiendo, subirSlot } = useNosotrosAdmin();
+
+  const subir = (clave: Parameters<typeof subirSlot>[0]) => {
+    void (async () => {
+      await subirSlot(clave);
+      await recargar();
+    })();
+  };
 
   return (
     <EvitarTeclado>
@@ -49,15 +33,14 @@ export function NosotrosScreen() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag">
           <View className="overflow-hidden">
-            {media.heroUrl ? (
-              <Image
-                source={{ uri: media.heroUrl }}
-                style={{ width: '100%', height: 280 }}
-                resizeMode="cover"
-              />
-            ) : (
-              <HuecoFoto uri="" alto={220} etiqueta="FOTO DE LA CASA" />
-            )}
+            <HuecoFotoEditable
+              uri={media.heroUrl || undefined}
+              alto={280}
+              admin={admin}
+              ocupado={subiendo === 'heroUrl'}
+              onSubir={() => subir('heroUrl')}
+              placeholderOscuro
+            />
             <View className="px-5 pb-10 pt-8">
               <View className="flex-row">
                 <View className="mr-3 items-center pt-1">
@@ -92,10 +75,12 @@ export function NosotrosScreen() {
             </Text>
             <Pergamino>
               <View className="overflow-hidden">
-                <HuecoFoto
-                  uri={media.historiaUrl}
+                <HuecoFotoEditable
+                  uri={media.historiaUrl || undefined}
                   alto={180}
-                  etiqueta="FOTO HISTORIA"
+                  admin={admin}
+                  ocupado={subiendo === 'historiaUrl'}
+                  onSubir={() => subir('historiaUrl')}
                 />
                 <View className="px-5 py-6">
                   <Text className="font-roboto text-[12px] tracking-[3px] text-marca">
@@ -145,33 +130,33 @@ export function NosotrosScreen() {
             </Text>
             {FUNDADORES.map((persona, index) => {
               const foto = media.fundadores[index]?.fotoUrl;
+              const clave = index === 0 ? 'fundador-0' : 'fundador-1';
               return (
                 <View
                   key={persona.nombre}
                   className="mb-3 overflow-hidden border border-oro/25">
-                  {foto ? (
-                    <Image
-                      source={{ uri: foto }}
-                      style={{ width: '100%', height: 160 }}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <View className="h-28 flex-row items-center px-4">
-                      <View className="mr-4 h-14 w-14 items-center justify-center border border-oro/50 bg-marca">
-                        <Text className="font-serif-light text-2xl text-oro">
-                          {persona.inicial}
-                        </Text>
+                  <HuecoFotoEditable
+                    uri={foto || undefined}
+                    alto={160}
+                    admin={admin}
+                    ocupado={subiendo === clave}
+                    onSubir={() => subir(clave)}
+                    placeholderOscuro
+                  />
+                  <View className="flex-row items-center px-4 py-4">
+                    {!foto && !admin ? (
+                      <View className="mr-4 h-12 w-12 items-center justify-center border border-oro/50 bg-marca">
+                        <Text className="font-serif-light text-xl text-oro">{persona.inicial}</Text>
                       </View>
-                      <Text className="flex-1 font-roboto text-[12px] text-crema/50">
-                        Sin foto · el admin puede subirla
+                    ) : null}
+                    <View className="flex-1">
+                      <Text className="font-serif-light text-[24px] text-crema">
+                        {persona.nombre}
+                      </Text>
+                      <Text className="mt-1 font-roboto text-[12px] tracking-[2px] text-oro">
+                        {persona.rol.toUpperCase()}
                       </Text>
                     </View>
-                  )}
-                  <View className="px-4 py-4">
-                    <Text className="font-serif-light text-[24px] text-crema">{persona.nombre}</Text>
-                    <Text className="mt-1 font-roboto text-[12px] tracking-[2px] text-oro">
-                      {persona.rol.toUpperCase()}
-                    </Text>
                   </View>
                 </View>
               );

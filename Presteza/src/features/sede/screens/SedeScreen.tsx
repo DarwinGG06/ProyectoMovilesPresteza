@@ -1,8 +1,15 @@
 import { ImageBackground, ScrollView, Text, View } from 'react-native';
 
 import Button from '@/components/Button';
+import { useSedeAdmin } from '@/features/administracion/hooks/useSedeAdmin';
 import { MarcaCurso } from '@/features/inicio/components/MesaDecor';
+import { useSession } from '@/session/context';
+import { esAdmin } from '@/session/roles';
 import { EvitarTeclado } from '@/shared/components/evitar-teclado/EvitarTeclado';
+import {
+  BotonEditarFoto,
+  HuecoFotoEditable,
+} from '@/shared/components/foto/HuecoFotoEditable';
 import { Footer } from '@/shared/components/footer';
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
 import { IconoNav } from '@/shared/components/nav-bar/IconoNav';
@@ -10,9 +17,43 @@ import { IconoNav } from '@/shared/components/nav-bar/IconoNav';
 import { FormularioSede } from '../components/FormularioSede';
 import { MapaSede } from '../components/MapaSede';
 import { useSede } from '../hooks/useSede';
+import { useSedeMedia } from '../hooks/useSedeMedia';
 
 export function SedeScreen() {
+  const { user } = useSession();
+  const admin = esAdmin(user);
   const { sede, instalaciones, abrirMapa, comoLlegar } = useSede();
+  const { media, recargar } = useSedeMedia();
+  const { subiendo, subirSlot } = useSedeAdmin();
+
+  const subirHero = () => {
+    void (async () => {
+      await subirSlot('heroUrl');
+      await recargar();
+    })();
+  };
+
+  const encabezado = (
+    <>
+      <Text className="font-roboto text-[12px] tracking-[3px] text-oro">
+        SEDE · MILÁN · MANIZALES
+      </Text>
+      <Text className="mt-2 font-serif-light text-[38px] leading-[42px] text-crema">
+        Estamos en Milán.
+      </Text>
+      <View className="mt-3 h-px w-16 bg-oro" />
+      <Text className="mt-3 font-roboto text-base text-crema/80">
+        Torre Plaza 70, piso 2 · Local 8
+      </Text>
+      <Button
+        text="VER MAPA"
+        variant="gold"
+        compact
+        onPress={abrirMapa}
+        className="mt-6 self-start"
+      />
+    </>
+  );
 
   return (
     <EvitarTeclado>
@@ -21,27 +62,41 @@ export function SedeScreen() {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag">
-          <ImageBackground source={{ uri: sede.foto }} style={{ height: 360 }} resizeMode="cover">
-            <View className="flex-1 justify-end bg-marca-oscura/70 px-5 pb-8 pt-10">
-              <Text className="font-roboto text-[12px] tracking-[3px] text-oro">
-                SEDE · MILÁN · MANIZALES
-              </Text>
-              <Text className="mt-2 font-serif-light text-[38px] leading-[42px] text-crema">
-                Estamos en Milán.
-              </Text>
-              <View className="mt-3 h-px w-16 bg-oro" />
-              <Text className="mt-3 font-roboto text-base text-crema/80">
-                Torre Plaza 70, piso 2 · Local 8
-              </Text>
-              <Button
-                text="VER MAPA"
-                variant="gold"
-                compact
-                onPress={abrirMapa}
-                className="mt-6 self-start"
-              />
+          {media.heroUrl ? (
+            <View>
+              <ImageBackground
+                source={{ uri: media.heroUrl }}
+                style={{ height: 360 }}
+                resizeMode="cover">
+                <View className="flex-1 justify-end bg-marca-oscura/70 px-5 pb-8 pt-10">
+                  {encabezado}
+                  {admin ? (
+                    <View className="mt-5 self-start">
+                      <BotonEditarFoto
+                        tieneFoto
+                        ocupado={subiendo === 'heroUrl'}
+                        onPress={subirHero}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              </ImageBackground>
             </View>
-          </ImageBackground>
+          ) : admin ? (
+            <View>
+              <HuecoFotoEditable
+                uri={undefined}
+                alto={220}
+                admin
+                ocupado={subiendo === 'heroUrl'}
+                onSubir={subirHero}
+                placeholderOscuro
+              />
+              <View className="bg-marca-oscura px-5 pb-8 pt-6">{encabezado}</View>
+            </View>
+          ) : (
+            <View className="bg-marca-oscura px-5 pb-8 pt-10">{encabezado}</View>
+          )}
 
           <View className="px-5 pb-8 pt-10">
             <MarcaCurso numero="I" nombre="UBICACIÓN" />

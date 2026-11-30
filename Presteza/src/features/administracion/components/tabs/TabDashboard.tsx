@@ -172,6 +172,11 @@ export function TabDashboard({ stats, pedidos }: TabDashboardProps) {
           icono="trash-outline"
           onPress={() => irA('papelera')}
         />
+        <TarjetaDato
+          etiqueta="Fotos"
+          icono="camera-outline"
+          onPress={() => irA('ajustes')}
+        />
       </View>
 
       {stats.pendingOrders > 0 ? (

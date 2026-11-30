@@ -79,6 +79,8 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
+          "largeIcon": "./assets/notification-large-icon.png",
           "color": "#6b1d3d",
           "defaultChannel": "presteza",
           "sounds": []

@@ -151,15 +151,13 @@ export function eliminarAdicional(jwt: string, id: string) {
   return request<void>(`/adds/${id}`, { method: 'DELETE', token: jwt });
 }
 
-export function listarMensajes(jwt: string) {
-  return seguro(async () => {
-    const crudos = lista<Record<string, unknown>>(
-      await request('/comments', { token: jwt }),
-      'comments',
-      'messages',
-    );
-    return crudos.map(normalizarMensaje);
-  }, []);
+export async function listarMensajes(jwt: string) {
+  const crudos = lista<Record<string, unknown>>(
+    await request('/comments', { token: jwt }),
+    'comments',
+    'messages',
+  );
+  return crudos.map(normalizarMensaje);
 }
 
 export async function crearMensaje(jwt: string, datos: Record<string, unknown>) {

@@ -19,8 +19,12 @@ import {
   registrarPushToken,
   type Notificacion,
 } from '@/api/notificaciones';
-import { PermisoAvisos } from '@/shared/components/notificaciones/PermisoAvisos';
+import {
+  PermisoAvisos,
+  type VariantePermisoAvisos,
+} from '@/shared/components/notificaciones/PermisoAvisos';
 import { useSession } from '@/session/context';
+import { esAdmin, esRepartidor } from '@/session/roles';
 import { EVENTO_AVISO, EVENTO_PEDIDO, EVENTO_RESERVA } from '@/shared/realtime/eventos';
 
 import { avisarCambioCumpleanios } from './cumpleanios';
@@ -37,7 +41,16 @@ import { useNavegacionAvisos } from './useNavegacionAvisos';
 
 // Las rutas /notifications ya existen en el backend (necesita supabase-notifications.sql).
 const API_NOTIFICACIONES_HABILITADA = true;
-const CLAVE_PERMISO_AVISOS = 'presteza.avisos.permiso.preguntado';
+
+function clavePermisoAvisos(userId: string) {
+  return `presteza.avisos.permiso.${userId}`;
+}
+
+function variantePermiso(user?: { role?: string } | null): VariantePermisoAvisos {
+  if (esAdmin(user)) return 'admin';
+  if (esRepartidor(user)) return 'repartidor';
+  return 'client';
+}
 
 type Api = {
   items: Notificacion[];
@@ -55,7 +68,7 @@ const Ctx = createContext<Api | null>(null);
 export function NotificacionesProvider({ children }: { children: ReactNode }) {
   useAvisoCumpleanios();
   useNavegacionAvisos();
-  const { token, isAuthenticated } = useSession();
+  const { token, isAuthenticated, user } = useSession();
   const [items, setItems] = useState<Notificacion[]>([]);
   const [unread, setUnread] = useState(0);
   const [abierta, setAbierta] = useState(false);
@@ -65,13 +78,21 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
   const pushEnviado = useRef<string | null>(null);
   // Con qué sesión quedó registrado el push token, para soltarlo al cerrar sesión.
   const pushRegistrado = useRef<{ jwt: string; pushToken: string } | null>(null);
-  const sesion = useRef({ token });
-  sesion.current = { token };
+  const sesion = useRef({ token, userId: user?.id ?? null });
+  sesion.current = { token, userId: user?.id ?? null };
 
   const registrarTokenSiHay = useCallback(async (jwt: string) => {
     if (!API_NOTIFICACIONES_HABILITADA) return;
     const pushToken = await obtenerExpoPushToken();
-    if (!pushToken || pushEnviado.current === pushToken) return;
+    if (!pushToken) return;
+    // Misma APK / mismo token: al cambiar de cuenta hay que volver a guardar
+    // para que admin o repartidor hereden el dispositivo.
+    if (
+      pushEnviado.current === pushToken &&
+      pushRegistrado.current?.jwt === jwt
+    ) {
+      return;
+    }
     try {
       await registrarPushToken(jwt, pushToken);
       pushEnviado.current = pushToken;
@@ -130,11 +151,12 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, refrescar, token]);
 
   useEffect(() => {
-    if (!isAuthenticated || !token) {
+    if (!isAuthenticated || !token || !user?.id) {
       setPedirPermiso(false);
       return;
     }
     let vivo = true;
+    const userId = user.id;
     (async () => {
       const estado = await estadoPermisoAvisos();
       if (!vivo) return;
@@ -148,9 +170,10 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
         if (vivo) avisarCambioCumpleanios();
         return;
       }
-      const yaPreguntado = await SecureStore.getItemAsync(CLAVE_PERMISO_AVISOS);
+      // Una pregunta por cuenta (admin / repartidor / cliente), no por celular.
+      const yaPreguntado = await SecureStore.getItemAsync(clavePermisoAvisos(userId));
       if (!vivo) return;
-      if (yaPreguntado) {
+      if (yaPreguntado === 'si' || yaPreguntado === 'omitido') {
         avisarCambioCumpleanios();
         return;
       }
@@ -159,20 +182,22 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
     return () => {
       vivo = false;
     };
-  }, [isAuthenticated, registrarTokenSiHay, token]);
+  }, [isAuthenticated, registrarTokenSiHay, token, user?.id]);
 
   const activarPermiso = useCallback(async () => {
     const jwt = sesion.current.token;
+    const userId = sesion.current.userId;
     setPedirPermiso(false);
-    await SecureStore.setItemAsync(CLAVE_PERMISO_AVISOS, 'si');
+    if (userId) await SecureStore.setItemAsync(clavePermisoAvisos(userId), 'si');
     const ok = await pedirPermisoAvisos();
     if (ok && jwt) await registrarTokenSiHay(jwt);
     avisarCambioCumpleanios();
   }, [registrarTokenSiHay]);
 
   const omitirPermiso = useCallback(async () => {
+    const userId = sesion.current.userId;
     setPedirPermiso(false);
-    await SecureStore.setItemAsync(CLAVE_PERMISO_AVISOS, 'omitido');
+    if (userId) await SecureStore.setItemAsync(clavePermisoAvisos(userId), 'omitido');
     avisarCambioCumpleanios();
   }, []);
 
@@ -268,7 +293,12 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={api}>
       {children}
-      <PermisoAvisos visible={pedirPermiso} onActivar={activarPermiso} onOmitir={omitirPermiso} />
+      <PermisoAvisos
+        visible={pedirPermiso}
+        variante={variantePermiso(user)}
+        onActivar={activarPermiso}
+        onOmitir={omitirPermiso}
+      />
     </Ctx.Provider>
   );
 }

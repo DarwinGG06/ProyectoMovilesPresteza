@@ -12,7 +12,6 @@ import { esAdmin } from '@/session/roles';
 import { AvisoProvider } from '@/shared/components/aviso';
 import { WhatsAppFloat } from '@/shared/components/footer';
 import { NavBar } from '@/shared/components/nav-bar';
-import { ToastNotificacion } from '@/shared/components/notificaciones/ToastNotificacion';
 import { useFuentes } from '@/shared/hooks/useFuentes';
 import { NotificacionesProvider } from '@/shared/notificaciones/NotificacionesProvider';
 import { RealtimeProvider } from '@/shared/realtime/RealtimeProvider';
@@ -68,7 +67,6 @@ export default function RootLayout() {
                           <Rutas />
                         </View>
                         <WhatsAppFloat />
-                        <ToastNotificacion />
                         <StatusBar style="dark" />
                       </View>
                     </GuardiaRepartidor>

@@ -43,13 +43,11 @@ type Api = {
   items: Notificacion[];
   unread: number;
   abierta: boolean;
-  toast: Notificacion | null;
   abrir: () => void;
   cerrar: () => void;
   refrescar: () => Promise<void>;
   leer: (id: string) => Promise<void>;
   leerTodas: () => Promise<void>;
-  cerrarToast: () => void;
 };
 
 const Ctx = createContext<Api | null>(null);
@@ -61,7 +59,6 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Notificacion[]>([]);
   const [unread, setUnread] = useState(0);
   const [abierta, setAbierta] = useState(false);
-  const [toast, setToast] = useState<Notificacion | null>(null);
   const [pedirPermiso, setPedirPermiso] = useState(false);
   const vistos = useRef<Set<string>>(new Set());
   const listo = useRef(false);
@@ -79,8 +76,12 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
       await registrarPushToken(jwt, pushToken);
       pushEnviado.current = pushToken;
       pushRegistrado.current = { jwt, pushToken };
-    } catch {
-      // Sin columna/endpoint aún: la campanita en app sigue.
+    } catch (err) {
+      // Sin token en BD no hay push con la app cerrada.
+      console.warn(
+        '[Presteza] [push] no se pudo guardar token en el backend',
+        err instanceof Error ? err.message : err,
+      );
     }
   }, []);
 
@@ -101,9 +102,7 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const nuevas = data.items.filter((item) => !item.readAt && !vistos.current.has(item.id));
       data.items.forEach((item) => vistos.current.add(item.id));
-      if (nuevas[0]) setToast(nuevas[0]);
     } catch {
       // El endpoint puede no estar desplegado todavía.
     }
@@ -129,12 +128,6 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
       subs.forEach((sub) => sub.remove());
     };
   }, [isAuthenticated, refrescar, token]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 5200);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   useEffect(() => {
     if (!isAuthenticated || !token) {
@@ -260,7 +253,6 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
       items,
       unread,
       abierta,
-      toast,
       abrir: () => {
         setAbierta(true);
         void refrescar();
@@ -269,9 +261,8 @@ export function NotificacionesProvider({ children }: { children: ReactNode }) {
       refrescar,
       leer,
       leerTodas,
-      cerrarToast: () => setToast(null),
     }),
-    [abierta, items, leer, leerTodas, refrescar, toast, unread]
+    [abierta, items, leer, leerTodas, refrescar, unread]
   );
 
   return (

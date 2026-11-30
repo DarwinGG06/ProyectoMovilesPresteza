@@ -2,6 +2,8 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 
+import { logWarn } from '@/api/logger';
+
 import { getNotifications } from './cargarNotificaciones';
 
 export type PayloadPush = {
@@ -89,18 +91,36 @@ export async function pedirPermisoAvisos(): Promise<boolean> {
 export async function obtenerExpoPushToken(): Promise<string | null> {
   if (Platform.OS === 'web') return null;
   const Notifications = getNotifications();
-  if (!Notifications) return null;
+  if (!Notifications) {
+    logWarn('push', 'Sin módulo nativo (Expo Go / web). Usa la APK.');
+    return null;
+  }
 
   try {
     await canalAndroid();
     const actual = await Notifications.getPermissionsAsync();
-    if (!(actual.granted || actual.status === 'granted')) return null;
+    if (!(actual.granted || actual.status === 'granted')) {
+      logWarn('push', 'Permiso de notificaciones no concedido', actual.status);
+      return null;
+    }
     if (Platform.OS === 'ios' && !Device.isDevice) return null;
     const projectId = projectIdExpo();
-    if (!projectId) return null;
+    if (!projectId) {
+      logWarn('push', 'Falta eas.projectId en app.json');
+      return null;
+    }
     const token = await Notifications.getExpoPushTokenAsync({ projectId });
-    return token.data || null;
-  } catch {
+    if (!token.data) {
+      logWarn('push', 'Expo devolvió token vacío');
+      return null;
+    }
+    return token.data;
+  } catch (err) {
+    logWarn(
+      'push',
+      'No se pudo obtener ExpoPushToken (¿FCM V1 en EAS? ¿APK vieja?)',
+      err instanceof Error ? err.message : err,
+    );
     return null;
   }
 }

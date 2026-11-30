@@ -7,8 +7,11 @@ import type { Usuario } from '@/types';
 import { BotonPerfil, Comanda } from '@/features/perfil/components/elementos';
 import { TarjetaPerfil } from '@/features/perfil/components/TarjetaPerfil';
 
+import { useContactoAdmin } from '../../hooks/useContactoAdmin';
+import { useReservasAdmin } from '../../hooks/useReservasAdmin';
 import type { AjustesForm } from '../../types';
 import { FormularioAjustes } from '../formularios/FormularioAjustes';
+import { FotosHeroAdmin } from './FotosHeroAdmin';
 import { FotosNosotrosAdmin } from './FotosNosotrosAdmin';
 import { FotosSedeAdmin } from './FotosSedeAdmin';
 
@@ -37,6 +40,34 @@ function Bloque({
   );
 }
 
+function FotosContactoBloque() {
+  const { media, cargando, subiendo, subirHero } = useContactoAdmin();
+  return (
+    <FotosHeroAdmin
+      titulo="Hero de Contacto"
+      ayuda="Sube la foto del encabezado de Contacto."
+      uri={media.heroUrl || undefined}
+      cargando={cargando}
+      subiendo={subiendo}
+      onSubir={() => void subirHero()}
+    />
+  );
+}
+
+function FotosReservasBloque() {
+  const { media, cargando, subiendo, subirHero } = useReservasAdmin();
+  return (
+    <FotosHeroAdmin
+      titulo="Hero de Reservas"
+      ayuda="Sube la foto del encabezado de Reservas."
+      uri={media.heroUrl || undefined}
+      cargando={cargando}
+      subiendo={subiendo}
+      onSubir={() => void subirHero()}
+    />
+  );
+}
+
 export function TabAjustes({ user, guardando, onGuardar, onSalir }: TabAjustesProps) {
   return (
     <View>
@@ -59,11 +90,19 @@ export function TabAjustes({ user, guardando, onGuardar, onSalir }: TabAjustesPr
         <FotosSedeAdmin />
       </Bloque>
 
-      <Bloque sello="IV · SEGURIDAD" titulo="Acceso al dispositivo">
+      <Bloque sello="IV · CONTACTO" titulo="Foto de Contacto">
+        <FotosContactoBloque />
+      </Bloque>
+
+      <Bloque sello="V · RESERVAS" titulo="Foto de Reservas">
+        <FotosReservasBloque />
+      </Bloque>
+
+      <Bloque sello="VI · SEGURIDAD" titulo="Acceso al dispositivo">
         <BiometricSettings />
       </Bloque>
 
-      <TarjetaPerfil compacto numero="V" badge="SESIÓN" titulo="Salir">
+      <TarjetaPerfil compacto numero="VII" badge="SESIÓN" titulo="Salir">
         <BotonPerfil etiqueta="CERRAR SESIÓN" onPress={onSalir} variante="peligro" />
       </TarjetaPerfil>
     </View>

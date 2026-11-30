@@ -13,6 +13,10 @@ export type SedeMedia = {
   mesaUrl: string;
 };
 
+export type HeroMedia = {
+  heroUrl: string;
+};
+
 const VACIO_NOSOTROS: NosotrosMedia = {
   heroUrl: '',
   historiaUrl: '',
@@ -20,6 +24,7 @@ const VACIO_NOSOTROS: NosotrosMedia = {
 };
 
 const VACIO_SEDE: SedeMedia = { heroUrl: '', calleUrl: '', mesaUrl: '' };
+const VACIO_HERO: HeroMedia = { heroUrl: '' };
 
 function normalizarNosotros(crudo: Record<string, unknown> | null | undefined): NosotrosMedia {
   const base = crudo || {};
@@ -45,6 +50,10 @@ function normalizarSede(crudo: Record<string, unknown> | null | undefined): Sede
     calleUrl: texto(base.calleUrl),
     mesaUrl: texto(base.mesaUrl),
   };
+}
+
+function normalizarHero(crudo: Record<string, unknown> | null | undefined): HeroMedia {
+  return { heroUrl: texto((crudo || {}).heroUrl) };
 }
 
 export async function obtenerNosotrosMedia(): Promise<NosotrosMedia> {
@@ -87,4 +96,46 @@ export async function guardarSedeMedia(
     body: datos,
   });
   return normalizarSede(entidad(data, 'sede') as Record<string, unknown>);
+}
+
+export async function obtenerContactoMedia(): Promise<HeroMedia> {
+  try {
+    const data = await request<Record<string, unknown>>('/site/contacto');
+    return normalizarHero(entidad(data, 'contacto') as Record<string, unknown>);
+  } catch {
+    return VACIO_HERO;
+  }
+}
+
+export async function guardarContactoMedia(
+  jwt: string,
+  datos: Partial<HeroMedia>,
+): Promise<HeroMedia> {
+  const data = await request<Record<string, unknown>>('/site/contacto', {
+    method: 'PATCH',
+    token: jwt,
+    body: datos,
+  });
+  return normalizarHero(entidad(data, 'contacto') as Record<string, unknown>);
+}
+
+export async function obtenerReservasMedia(): Promise<HeroMedia> {
+  try {
+    const data = await request<Record<string, unknown>>('/site/reservas');
+    return normalizarHero(entidad(data, 'reservas') as Record<string, unknown>);
+  } catch {
+    return VACIO_HERO;
+  }
+}
+
+export async function guardarReservasMedia(
+  jwt: string,
+  datos: Partial<HeroMedia>,
+): Promise<HeroMedia> {
+  const data = await request<Record<string, unknown>>('/site/reservas', {
+    method: 'PATCH',
+    token: jwt,
+    body: datos,
+  });
+  return normalizarHero(entidad(data, 'reservas') as Record<string, unknown>);
 }

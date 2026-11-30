@@ -46,12 +46,14 @@ export function FotosSedeAdmin({ onCambio }: { onCambio?: () => void }) {
 
   const slots: { clave: SlotSede; titulo: string; uri?: string }[] = [
     { clave: 'heroUrl', titulo: 'Hero de Sede', uri: media.heroUrl },
+    { clave: 'calleUrl', titulo: 'Foto de ubicación', uri: media.calleUrl },
+    { clave: 'mesaUrl', titulo: 'Foto de instalaciones', uri: media.mesaUrl },
   ];
 
   return (
     <View>
       <Text className="mb-3 font-roboto text-[13px] leading-5 text-tinta/70">
-        Sube fotos a Cloudinary. Se ven en esta pantalla.
+        Sube fotos a Cloudinary. Se ven en la pantalla Sede.
       </Text>
       {cargando ? (
         <ActivityIndicator color={colores.marca} />

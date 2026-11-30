@@ -1,7 +1,8 @@
-import { router, useFocusEffect, usePathname } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { BackHandler, ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView, Text, View } from 'react-native';
 
+import Button from '@/components/Button';
 import { useSession } from '@/session/context';
 import { esAdmin } from '@/session/roles';
 import { EvitarTeclado } from '@/shared/components/evitar-teclado/EvitarTeclado';
@@ -17,17 +18,8 @@ import { useNuevaReserva } from '../hooks/useNuevaReserva';
 
 export function ReservasScreen() {
   const { user } = useSession();
-  const pathname = usePathname();
+  const admin = esAdmin(user);
   const reserva = useNuevaReserva();
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!esAdmin(user)) return;
-      if (pathname === '/home/reservas') {
-        router.replace('/home/admin');
-      }
-    }, [pathname, user]),
-  );
 
   useFocusEffect(
     useCallback(() => {
@@ -40,7 +32,33 @@ export function ReservasScreen() {
     }, [reserva.vinoDelPerfil, reserva.volver]),
   );
 
-  if (esAdmin(user)) return null;
+  if (admin) {
+    return (
+      <EvitarTeclado>
+        <View className="flex-1 bg-marca-oscura">
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <HeroReservas />
+            <View className="px-5 py-10">
+              <Text className="font-roboto text-[12px] tracking-[3px] text-oro">ADMIN</Text>
+              <Text className="mt-2 font-serif-light text-[28px] text-crema">
+                Foto de Reservas
+              </Text>
+              <Text className="mt-3 font-roboto text-[14px] leading-5 text-crema/70">
+                Sube o cambia la foto del hero. Las reservas se gestionan en el panel.
+              </Text>
+              <Button
+                text="IR A RESERVAS ADMIN"
+                variant="gold"
+                onPress={() => router.push('/home/admin/reservas')}
+                className="mt-6 self-start"
+              />
+            </View>
+            <Footer />
+          </ScrollView>
+        </View>
+      </EvitarTeclado>
+    );
+  }
 
   return (
     <>

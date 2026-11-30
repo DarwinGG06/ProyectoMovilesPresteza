@@ -26,9 +26,9 @@ export function SedeScreen() {
   const { media, recargar } = useSedeMedia();
   const { subiendo, subirSlot } = useSedeAdmin();
 
-  const subirHero = () => {
+  const subir = (clave: 'heroUrl' | 'calleUrl' | 'mesaUrl') => {
     void (async () => {
-      await subirSlot('heroUrl');
+      await subirSlot(clave);
       await recargar();
     })();
   };
@@ -75,7 +75,7 @@ export function SedeScreen() {
                       <BotonEditarFoto
                         tieneFoto
                         ocupado={subiendo === 'heroUrl'}
-                        onPress={subirHero}
+                        onPress={() => subir('heroUrl')}
                       />
                     </View>
                   ) : null}
@@ -89,7 +89,7 @@ export function SedeScreen() {
                 alto={220}
                 admin
                 ocupado={subiendo === 'heroUrl'}
-                onSubir={subirHero}
+                onSubir={() => subir('heroUrl')}
                 placeholderOscuro
               />
               <View className="bg-marca-oscura px-5 pb-8 pt-6">{encabezado}</View>
@@ -101,15 +101,26 @@ export function SedeScreen() {
           <View className="px-5 pb-8 pt-10">
             <MarcaCurso numero="I" nombre="UBICACIÓN" />
             <Pergamino>
-              <View className="px-5 py-6">
-                <Text className="font-roboto text-[12px] tracking-[3px] text-marca">
-                  SEDE PRINCIPAL
-                </Text>
-                <Text className="mt-2 font-serif-light text-2xl text-tinta">{sede.direccion}</Text>
-                <Text className="mt-3 font-roboto text-[15px] leading-6 text-tinta/70">
-                  {sede.direccionCompleta}
-                </Text>
-                <Text className="mt-3 font-roboto text-sm text-marca">{sede.ciudad}</Text>
+              <View className="overflow-hidden">
+                <HuecoFotoEditable
+                  uri={media.calleUrl || undefined}
+                  alto={160}
+                  admin={admin}
+                  ocupado={subiendo === 'calleUrl'}
+                  onSubir={() => subir('calleUrl')}
+                />
+                <View className="px-5 py-6">
+                  <Text className="font-roboto text-[12px] tracking-[3px] text-marca">
+                    SEDE PRINCIPAL
+                  </Text>
+                  <Text className="mt-2 font-serif-light text-2xl text-tinta">
+                    {sede.direccion}
+                  </Text>
+                  <Text className="mt-3 font-roboto text-[15px] leading-6 text-tinta/70">
+                    {sede.direccionCompleta}
+                  </Text>
+                  <Text className="mt-3 font-roboto text-sm text-marca">{sede.ciudad}</Text>
+                </View>
               </View>
             </Pergamino>
           </View>
@@ -155,6 +166,18 @@ export function SedeScreen() {
                 </View>
               ))}
             </View>
+            {(media.mesaUrl || admin) ? (
+              <View className="mt-4 overflow-hidden border border-oro/25">
+                <HuecoFotoEditable
+                  uri={media.mesaUrl || undefined}
+                  alto={180}
+                  admin={admin}
+                  ocupado={subiendo === 'mesaUrl'}
+                  onSubir={() => subir('mesaUrl')}
+                  placeholderOscuro
+                />
+              </View>
+            ) : null}
           </View>
 
           <FormularioSede />

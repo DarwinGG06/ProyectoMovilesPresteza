@@ -1,45 +1,27 @@
-import type { ComponentProps } from 'react';
-
-import { IconoNav } from '@/shared/components/nav-bar/IconoNav';
-
-type NombreIcono = ComponentProps<typeof IconoNav>['name'];
-
-export const HERO_NOSOTROS =
-  'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1400&q=80';
-
 export const HISTORIA = {
   year: '2020',
-  titulo: 'Nuestra Historia',
+  titulo: 'De un fogón a la mesa de Milán',
   texto:
-    'Presteza nació de la pasión por crear experiencias gastronómicas únicas. Desde el primer día nos enfocamos en productos de alta calidad, ingredientes frescos y técnicas refinadas. Cada plato cuenta una historia. Somos el lugar donde los momentos especiales cobran vida.',
-  hito: 'Empezamos con el sueño de compartir la mesa.',
-  foto: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&q=80',
+    'Presteza nació en Manizales con una idea simple: cocina limpia, ingredientes que se eligen a mano y una mesa donde conviene quedarse. Empezamos pequeños; la carta creció con el barrio.',
+  hito: 'Desde el primer servicio, la casa se mide por cómo se siente la visita.',
 };
 
-export const VALORES_CASA: {
-  icono: NombreIcono;
-  titulo: string;
-  texto: string;
-}[] = [
+export const VALORES_CASA = [
   {
-    icono: 'shield-checkmark-outline',
     titulo: 'Calidad',
     texto: 'Cada ingrediente se elige para que el plato llegue limpio y preciso a la mesa.',
   },
   {
-    icono: 'heart-outline',
-    titulo: 'Pasión',
-    texto: 'El oficio se nota en el corte, en el fuego y en cómo se sirve.',
+    titulo: 'Oficio',
+    texto: 'El corte, el fuego y el servicio: lo que no se ve también tiene que estar bien.',
   },
   {
-    icono: 'people-outline',
     titulo: 'Casa',
-    texto: 'Recetas de familia, con un pulso actual. La mesa es para quedarse.',
+    texto: 'Recetas con pulso actual. La mesa es para quedarse, no para pasar de largo.',
   },
   {
-    icono: 'trophy-outline',
-    titulo: 'Excelencia',
-    texto: 'La visita tiene que salir mejor que la anterior. Sin alarde.',
+    titulo: 'Cuidado',
+    texto: 'Cada visita debería salir un poco mejor que la anterior. Sin alarde.',
   },
 ];
 
@@ -47,17 +29,17 @@ export const FUNDADORES = [
   {
     nombre: 'Gustavo',
     rol: 'Fundador y chef',
-    foto: 'https://api.dicebear.com/7.x/adventurer/png?seed=Gustavo&backgroundColor=b6e3f4,c0aede,d1d4f9',
+    inicial: 'G',
   },
   {
     nombre: 'Angela',
     rol: 'Fundadora y directora',
-    foto: 'https://api.dicebear.com/7.x/adventurer/png?seed=Angela&backgroundColor=ffd5dc,ffdfbf',
+    inicial: 'A',
   },
 ];
 
 export const MISION =
-  'Ofrecer una mesa que se recuerde: ingredientes de primera, técnica clara y un servicio que no interrumpe. Cada visita debe sentirse cuidada.';
+  'Ofrecer una mesa que se recuerde: ingredientes de primera, técnica clara y un servicio que no interrumpe.';
 
 export const VISION =
   'Ser la casa a la que se vuelve en Manizales: por la carta, por la mesa y porque aquí se celebran las reuniones que importan.';

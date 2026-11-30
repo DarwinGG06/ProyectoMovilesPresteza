@@ -28,7 +28,11 @@ export function FormularioMensaje({
         autoCapitalize="words"
         variante="linea"
         maxLength={80}
-        rules={{ required: 'Escribe el nombre' }}
+        rules={{
+          required: 'Escribe el nombre',
+          minLength: { value: 2, message: 'Mínimo 2 caracteres' },
+          maxLength: { value: 80, message: 'Máximo 80 caracteres' },
+        }}
       />
       <Field
         control={control}
@@ -53,7 +57,12 @@ export function FormularioMensaje({
         name="subject"
         label="Asunto"
         variante="linea"
-        rules={{ required: 'Escribe el asunto' }}
+        maxLength={80}
+        rules={{
+          required: 'Escribe el asunto',
+          minLength: { value: 5, message: 'Mínimo 5 caracteres' },
+          maxLength: { value: 80, message: 'Máximo 80 caracteres' },
+        }}
       />
       <Field
         control={control}
@@ -61,7 +70,12 @@ export function FormularioMensaje({
         label="Mensaje"
         multiline
         variante="linea"
-        rules={{ required: 'Escribe el mensaje' }}
+        maxLength={800}
+        rules={{
+          required: 'Escribe el mensaje',
+          minLength: { value: 10, message: 'Mínimo 10 caracteres' },
+          maxLength: { value: 800, message: 'Máximo 800 caracteres' },
+        }}
       />
       <AccionesForm onCancelar={onCancelar} onGuardar={guardar} guardando={guardando} />
     </View>

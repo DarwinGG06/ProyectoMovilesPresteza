@@ -46,26 +46,34 @@ export function CampoStepper<T extends FieldValues>({
   label,
   minimo = 0,
   maximo,
+  rules,
 }: {
   control: Control<T>;
   name: Path<T>;
   label: string;
   minimo?: number;
   maximo?: number;
+  rules?: object;
 }) {
   return (
     <Controller
       control={control}
       name={name}
-      render={({ field: { value, onChange } }) => (
-        <View className="flex-row items-center justify-between border-b border-marca/15 py-2">
-          <Text className="font-roboto text-[13px] tracking-[1.5px] text-marca">{label}</Text>
-          <Paso
-            valor={Number(value) || 0}
-            onCambio={(n) => onChange(String(n))}
-            minimo={minimo}
-            maximo={maximo}
-          />
+      rules={rules}
+      render={({ field: { value, onChange }, fieldState: { error } }) => (
+        <View className="border-b border-marca/15 py-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="font-roboto text-[13px] tracking-[1.5px] text-marca">{label}</Text>
+            <Paso
+              valor={Number(value) || 0}
+              onCambio={(n) => onChange(String(n))}
+              minimo={minimo}
+              maximo={maximo}
+            />
+          </View>
+          {error?.message ? (
+            <Text className="mt-1 font-roboto text-xs text-red-700">{error.message}</Text>
+          ) : null}
         </View>
       )}
     />

@@ -4,7 +4,7 @@ import Button from '@/components/Button';
 import Field from '@/components/Field';
 import MensajeError from '@/components/MensajeError';
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
-import { reglasTelefono } from '@/shared/validacion';
+import { reglasCorreo, reglasTelefono } from '@/shared/validacion';
 
 import type { useContacto } from '../hooks/useContacto';
 
@@ -61,10 +61,7 @@ export function FormularioContacto({
             keyboardType="email-address"
             placeholder="tu@email.com"
             maxLength={120}
-            rules={{
-              required: 'El correo es obligatorio',
-              pattern: { value: /^\S+@\S+\.\S+$/, message: 'Correo inválido' },
-            }}
+            rules={reglasCorreo}
           />
           <Field
             control={control}

@@ -7,13 +7,14 @@ import { resetPassword } from '@/api/auth';
 export type ResetForm = {
   token: string;
   newPassword: string;
+  confirmPassword: string;
 };
 
 export function useRestablecerContrasena() {
   const params = useLocalSearchParams<{ token?: string }>();
   const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, formState } = useForm<ResetForm>({
-    defaultValues: { token: params.token ?? '', newPassword: '' },
+  const { control, handleSubmit, formState, getValues } = useForm<ResetForm>({
+    defaultValues: { token: params.token ?? '', newPassword: '', confirmPassword: '' },
   });
 
   const enviar = handleSubmit(async (datos) => {
@@ -26,5 +27,5 @@ export function useRestablecerContrasena() {
     }
   });
 
-  return { control, error, enviando: formState.isSubmitting, enviar };
+  return { control, error, enviando: formState.isSubmitting, enviar, getValues };
 }

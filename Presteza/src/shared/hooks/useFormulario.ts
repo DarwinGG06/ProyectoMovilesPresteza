@@ -13,6 +13,7 @@ export function useFormulario<T extends FieldValues>(
     watch: form.watch,
     reset: form.reset,
     setError: form.setError,
+    clearErrors: form.clearErrors,
     formState: form.formState,
     handleSubmit: form.handleSubmit,
     guardar: onGuardar ? form.handleSubmit(onGuardar) : form.handleSubmit(() => undefined),

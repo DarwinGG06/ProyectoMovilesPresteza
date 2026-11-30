@@ -7,7 +7,12 @@ import CampoFecha from '@/components/CampoFecha';
 import Field from '@/components/Field';
 import MensajeError from '@/components/MensajeError';
 import { ContenedorPantalla } from '@/shared/components/contenedor-pantalla/ContenedorPantalla';
-import { reglasContrasena, reglasTelefono, requisitosContrasena } from '@/shared/validacion';
+import {
+  reglasContrasena,
+  reglasCorreo,
+  reglasTelefono,
+  requisitosContrasena,
+} from '@/shared/validacion';
 
 import { useRegistro } from '../hooks/useRegistro';
 
@@ -43,11 +48,7 @@ export function RegistroScreen() {
           keyboardType="email-address"
           placeholder="tu@email.com"
           maxLength={120}
-          rules={{
-            required: 'El correo es obligatorio',
-            pattern: { value: /^\S+@\S+\.\S+$/, message: 'Correo inválido' },
-            maxLength: { value: 120, message: 'Máximo 120 caracteres' },
-          }}
+          rules={reglasCorreo}
         />
         <Field
           control={control}

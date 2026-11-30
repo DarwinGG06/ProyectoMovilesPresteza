@@ -7,6 +7,7 @@ import { BiometricLoginButton } from '@/session/BiometricLoginButton';
 import { EvitarTeclado } from '@/shared/components/evitar-teclado/EvitarTeclado';
 import { Pergamino } from '@/shared/components/materiales/Pergamino';
 import { useLoginModal } from '@/shared/hooks/useLoginModal';
+import { reglasCorreo } from '@/shared/validacion';
 import type { Usuario } from '@/types';
 
 import { IconoNav } from './IconoNav';
@@ -70,11 +71,7 @@ export function LoginModal({ visible, onClose, quedarse, onExito }: LoginModalPr
                       autoComplete="email"
                       textContentType="username"
                       importantForAutofill="yes"
-                      rules={{
-                        required: 'El correo es obligatorio',
-                        pattern: { value: /^\S+@\S+\.\S+$/, message: 'Correo inválido' },
-                        maxLength: { value: 120, message: 'Máximo 120 caracteres' },
-                      }}
+                      rules={reglasCorreo}
                       maxLength={120}
                     />
                     <Field

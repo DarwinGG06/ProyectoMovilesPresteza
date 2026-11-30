@@ -48,7 +48,21 @@ export function FormularioInsumo({
         variante="linea"
         rules={reglasPrecio}
       />
-      <CampoStepper control={control} name="quantity" label="Cantidad" minimo={0} />
+      <CampoStepper
+        control={control}
+        name="quantity"
+        label="Cantidad"
+        minimo={0}
+        rules={{
+          required: 'Indica la cantidad',
+          validate: (valor: string) => {
+            const n = Number(valor);
+            if (!Number.isFinite(n)) return 'Cantidad inválida';
+            if (n < 0) return 'La cantidad no puede ser negativa';
+            return true;
+          },
+        }}
+      />
       <AccionesForm onCancelar={onCancelar} onGuardar={guardar} guardando={guardando} />
     </View>
   );

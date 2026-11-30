@@ -52,7 +52,22 @@ export function FormularioReservaAdmin({
       )}
       <CampoFechaReserva control={control} name="date" />
       <CampoHoraReserva control={control} name="time" fecha={fecha} />
-      <CampoStepper control={control} name="numberOfPeople" label="Personas" minimo={1} maximo={20} />
+      <CampoStepper
+        control={control}
+        name="numberOfPeople"
+        label="Personas"
+        minimo={1}
+        maximo={20}
+        rules={{
+          required: 'Indica cuántas personas',
+          validate: (valor: string) => {
+            const n = Number(valor);
+            if (!Number.isFinite(n) || n < 1) return 'Mínimo 1 persona';
+            if (n > 20) return 'Máximo 20 personas';
+            return true;
+          },
+        }}
+      />
       <Field
         control={control}
         name="specialRequests"

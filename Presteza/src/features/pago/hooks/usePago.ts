@@ -323,8 +323,15 @@ export function usePago() {
     let puntoGps: PuntoMapa | null = puntoEntrega;
     if (tipo === 'domicilio') {
       const errores: ErroresDireccionPago = {};
+      if (!formulario.name.trim()) errores.name = 'Escribe un nombre (casa, trabajo…)';
+      else if (formulario.name.trim().length > 40) errores.name = 'Máximo 40 caracteres';
       if (!formulario.address.trim()) errores.address = 'Escribe la dirección';
+      else if (formulario.address.trim().length < 5) errores.address = 'Mínimo 5 caracteres';
+      else if (formulario.address.trim().length > 120) errores.address = 'Máximo 120 caracteres';
       if (!formulario.neighborhood.trim()) errores.neighborhood = 'Escribe el barrio';
+      else if (formulario.neighborhood.trim().length > 60) {
+        errores.neighborhood = 'Máximo 60 caracteres';
+      }
       if (Object.keys(errores).length) {
         setErroresDireccion(errores);
         setError(null);
@@ -353,7 +360,7 @@ export function usePago() {
       if (tipo === 'domicilio') {
     fijarToken(token);
         const cuerpo: Direccion = {
-          name: formulario.name.trim() || 'Casa',
+          name: formulario.name.trim(),
           address: formulario.address.trim(),
           neighborhood: formulario.neighborhood.trim(),
           city: CIUDAD,

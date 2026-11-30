@@ -4,6 +4,7 @@ import Button from '@/components/Button';
 import Field from '@/components/Field';
 import MensajeError from '@/components/MensajeError';
 import { ContenedorPantalla } from '@/shared/components/contenedor-pantalla/ContenedorPantalla';
+import { reglasCorreo } from '@/shared/validacion';
 
 import { useRecuperarContrasena } from '../hooks/useRecuperarContrasena';
 
@@ -24,11 +25,7 @@ export function RecuperarContrasenaScreen() {
           placeholder="tu@email.com"
           keyboardType="email-address"
           maxLength={120}
-          rules={{
-            required: 'Escribe tu correo',
-            pattern: { value: /^\S+@\S+\.\S+$/, message: 'Correo inválido' },
-            maxLength: { value: 120, message: 'Máximo 120 caracteres' },
-          }}
+          rules={reglasCorreo}
         />
 
         <MensajeError texto={error ?? undefined} />

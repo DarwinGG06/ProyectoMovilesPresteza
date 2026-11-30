@@ -31,7 +31,11 @@ export function FormularioCategoria({
         autoCapitalize="words"
         maxLength={60}
         variante="linea"
-        rules={{ required: 'Escribe el nombre' }}
+        rules={{
+          required: 'Escribe el nombre',
+          minLength: { value: 2, message: 'Mínimo 2 caracteres' },
+          maxLength: { value: 60, message: 'Máximo 60 caracteres' },
+        }}
       />
       <Field
         control={formulario.control}
@@ -40,7 +44,11 @@ export function FormularioCategoria({
         placeholder="Descripción"
         maxLength={300}
         variante="linea"
-        rules={{ required: 'Escribe la descripción' }}
+        rules={{
+          required: 'Escribe la descripción',
+          minLength: { value: 3, message: 'Mínimo 3 caracteres' },
+          maxLength: { value: 300, message: 'Máximo 300 caracteres' },
+        }}
       />
       <Controller
         control={formulario.control}

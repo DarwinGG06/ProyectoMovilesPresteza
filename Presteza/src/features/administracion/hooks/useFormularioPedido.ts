@@ -7,7 +7,8 @@ export function useFormularioPedido(
   valores: PedidoForm,
   onGuardar: (datos: PedidoForm) => Promise<void>,
 ) {
-  const { control, handleSubmit, setValue, watch } = useFormulario(valores, onGuardar);
+  const { control, handleSubmit, setValue, watch, setError, clearErrors, formState } =
+    useFormulario(valores, onGuardar);
   const lineas = watch('lineas') ?? [];
   const total = lineas.reduce((suma, linea) => suma + linea.unit_price * linea.quantity, 0);
 
@@ -29,6 +30,7 @@ export function useFormularioPedido(
           },
         ];
     setValue('lineas', siguientes, { shouldDirty: true });
+    clearErrors('lineas');
   };
 
   const cambiarCantidad = (dishId: string, quantity: number) => {
@@ -47,5 +49,23 @@ export function useFormularioPedido(
     );
   };
 
-  return { control, guardar: handleSubmit(onGuardar), lineas, total, agregar, cambiarCantidad, watch };
+  const guardar = handleSubmit(async (datos) => {
+    if (!(datos.lineas?.length > 0)) {
+      setError('lineas', { type: 'manual', message: 'Agrega al menos un plato' });
+      return;
+    }
+    clearErrors('lineas');
+    await onGuardar(datos);
+  });
+
+  return {
+    control,
+    guardar,
+    lineas,
+    total,
+    agregar,
+    cambiarCantidad,
+    watch,
+    errorLineas: formState.errors.lineas?.message as string | undefined,
+  };
 }

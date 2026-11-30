@@ -34,11 +34,24 @@ export function SessionLockScreen({ email, busy, error, onUnlock, onPassword, on
   const disabled = busy || passwordBusy;
 
   const submit = async () => {
-    if (disabled || !password) return;
+    if (disabled) return;
+    const clave = password.trim();
+    if (!clave) {
+      setPasswordError('Escribe tu contraseña');
+      return;
+    }
+    if (clave.length < 8) {
+      setPasswordError('Mínimo 8 caracteres');
+      return;
+    }
+    if (clave.length > 72) {
+      setPasswordError('Máximo 72 caracteres');
+      return;
+    }
     setPasswordBusy(true);
     setPasswordError(null);
     try {
-      await onPassword(password);
+      await onPassword(clave);
       setPassword('');
     } catch (err) {
       setPasswordError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
@@ -101,13 +114,17 @@ export function SessionLockScreen({ email, busy, error, onUnlock, onPassword, on
                       placeholder="Contraseña de Presteza"
                       placeholderTextColor="#8c7566"
                       value={password}
-                      onChangeText={setPassword}
+                      onChangeText={(valor) => {
+                        setPassword(valor);
+                        if (passwordError) setPasswordError(null);
+                      }}
                       secureTextEntry
                       autoCapitalize="none"
                       autoCorrect={false}
                       autoComplete="current-password"
                       textContentType="password"
                       returnKeyType="go"
+                      maxLength={72}
                       editable={!disabled}
                       onSubmitEditing={() => void submit()}
                       className="border-b border-madera/25 bg-transparent px-0 py-3 font-roboto-light text-[17px] text-tinta"
@@ -115,7 +132,7 @@ export function SessionLockScreen({ email, busy, error, onUnlock, onPassword, on
                   </View>
                   <Button
                     variant="gold"
-                    disabled={disabled || !password}
+                    disabled={disabled}
                     onPress={() => void submit()}
                     text={passwordBusy ? 'ENTRANDO...' : 'ENTRAR CON CONTRASEÑA'}
                   />

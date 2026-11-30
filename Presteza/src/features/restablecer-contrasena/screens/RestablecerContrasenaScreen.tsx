@@ -5,10 +5,12 @@ import Field from '@/components/Field';
 import MensajeError from '@/components/MensajeError';
 import { ContenedorPantalla } from '@/shared/components/contenedor-pantalla/ContenedorPantalla';
 
+import { reglasContrasena } from '@/shared/validacion';
+
 import { useRestablecerContrasena } from '../hooks/useRestablecerContrasena';
 
 export function RestablecerContrasenaScreen() {
-  const { control, error, enviando, enviar } = useRestablecerContrasena();
+  const { control, error, enviando, enviar, getValues } = useRestablecerContrasena();
 
   return (
     <ContenedorPantalla titulo="Restablecer contraseña">
@@ -35,14 +37,20 @@ export function RestablecerContrasenaScreen() {
           placeholder="Mínimo 8 caracteres"
           secureTextEntry
           maxLength={72}
+          rules={reglasContrasena}
+        />
+        <Field
+          control={control}
+          name="confirmPassword"
+          label="Confirmar contraseña"
+          placeholder="Repite la contraseña"
+          secureTextEntry
+          maxLength={72}
           rules={{
-            required: 'Escribe la nueva contraseña',
-            minLength: { value: 8, message: 'Mínimo 8 caracteres' },
+            required: 'Confirma la contraseña',
             maxLength: { value: 72, message: 'Máximo 72 caracteres' },
-            pattern: {
-              value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-              message: 'Usa mayúscula, minúscula y un número',
-            },
+            validate: (valor) =>
+              valor === getValues('newPassword') || 'Las contraseñas no coinciden',
           }}
         />
 

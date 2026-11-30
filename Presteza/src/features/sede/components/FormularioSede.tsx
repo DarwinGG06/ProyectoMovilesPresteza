@@ -37,6 +37,7 @@ export function FormularioSede() {
               maxLength={80}
               rules={{
                 required: 'Escribe tu nombre',
+                minLength: { value: 2, message: 'Mínimo 2 caracteres' },
                 maxLength: { value: 80, message: 'Máximo 80 caracteres' },
               }}
             />

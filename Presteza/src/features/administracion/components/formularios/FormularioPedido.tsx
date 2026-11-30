@@ -40,10 +40,8 @@ export function FormularioPedido({
   guardando?: boolean;
   bloquearCliente?: boolean;
 }) {
-  const { control, guardar, lineas, total, agregar, cambiarCantidad, watch } = useFormularioPedido(
-    valores,
-    onGuardar
-  );
+  const { control, guardar, lineas, total, agregar, cambiarCantidad, watch, errorLineas } =
+    useFormularioPedido(valores, onGuardar);
   const clienteFijo = clientes.find((cliente) => cliente.id === valores.userId);
   const tipo = watch('tipo');
   const estado = watch('status');
@@ -134,6 +132,9 @@ export function FormularioPedido({
 
       <View className="mt-8">
         <Text className="mb-1 font-roboto text-[12px] tracking-[2px] text-marca">Carta</Text>
+        {errorLineas ? (
+          <Text className="mb-2 font-roboto text-xs text-red-700">{errorLineas}</Text>
+        ) : null}
         {productos.length === 0 ? (
           <Text className="py-3 font-roboto text-sm text-texto/70">No hay platos en la carta.</Text>
         ) : (

@@ -7,6 +7,7 @@ import Field from '@/components/Field';
 import MensajeError from '@/components/MensajeError';
 import { BiometricLoginButton } from '@/session/BiometricLoginButton';
 import { ContenedorPantalla } from '@/shared/components/contenedor-pantalla/ContenedorPantalla';
+import { reglasCorreo } from '@/shared/validacion';
 
 import { useIniciarSesion } from '../hooks/useIniciarSesion';
 
@@ -33,11 +34,7 @@ export function IniciarSesionScreen() {
           importantForAutofill="yes"
           placeholder="tu@email.com"
           maxLength={120}
-          rules={{
-            required: 'El correo es obligatorio',
-            pattern: { value: /^\S+@\S+\.\S+$/, message: 'Correo inválido' },
-            maxLength: { value: 120, message: 'Máximo 120 caracteres' },
-          }}
+          rules={reglasCorreo}
         />
         <Field
           control={control}

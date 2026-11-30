@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import CampoFecha from '@/components/CampoFecha';
 import Field from '@/components/Field';
-import { reglasCorreo, reglasTelefono } from '@/shared/validacion';
+import { reglasContrasena, reglasCorreo, reglasTelefono } from '@/shared/validacion';
 import { useFormularioCliente } from '../../hooks/useFormularioCliente';
 import type { ClienteForm } from '../../types';
 import { AccionesForm } from './AccionesForm';
@@ -76,36 +76,32 @@ export function FormularioCliente({
                 validate: (value) => {
                   if (!value) return true;
                   if (value.length < 8) return 'Mínimo 8 caracteres';
+                  if (value.length > 72) return 'Máximo 72 caracteres';
                   if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/.test(value)) {
                     return 'Usa mayúscula, minúscula y un número';
                   }
                   return true;
                 },
               }
-            : {
-                required: 'Escribe la contraseña',
-                minLength: { value: 8, message: 'Mínimo 8 caracteres' },
-                maxLength: { value: 72, message: 'Máximo 72 caracteres' },
-                pattern: {
-                  value: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/,
-                  message: 'Usa mayúscula, minúscula y un número',
-                },
-              }
+            : reglasContrasena
         }
       />
-      {editando ? (
-        <Field
-          control={control}
-          name="confirmation"
-          label="Confirmar nueva contraseña"
-          secureTextEntry
-          variante="linea"
-          maxLength={72}
-          rules={{
-            validate: (value) => value === getValues('password') || 'Las contraseñas no coinciden',
-          }}
-        />
-      ) : null}
+      <Field
+        control={control}
+        name="confirmation"
+        label={editando ? 'Confirmar nueva contraseña' : 'Confirmar contraseña'}
+        secureTextEntry
+        variante="linea"
+        maxLength={72}
+        rules={{
+          validate: (value) => {
+            const clave = getValues('password') || '';
+            if (editando && !clave) return true;
+            if (!value) return 'Confirma la contraseña';
+            return value === clave || 'Las contraseñas no coinciden';
+          },
+        }}
+      />
       <AccionesForm onCancelar={onCancelar} onGuardar={enviar} guardando={guardando} />
     </View>
   );
